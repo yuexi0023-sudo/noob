@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOOB — Season 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:#080808;--surface:#141418;--surface2:#111115;
+  --border:#1e1e24;--text-dim:#5a5a6e;--text-mid:#9090a8;
+  --text:#ccccd8;--text-bright:#eeeef4;
+  --ice:#a8c4d4;--ice-dim:#3a5566;--ice-glow:rgba(168,196,212,.07);
+  --red:#8b2020;--red-dim:rgba(139,32,32,.13);
+  --gold:#c4a882;--gold-dim:rgba(196,168,130,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--text);font-family:'Crimson Pro',Georgia,serif;font-size:19.5px;line-height:1.9;font-weight:300;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.55;}
+
+#progress{position:fixed;top:0;left:0;height:1px;width:0%;background:linear-gradient(90deg,var(--ice-dim),var(--ice));z-index:1001;transition:width .1s linear;}
+
+/* NAV */
+#topnav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 40px;z-index:100;background:linear-gradient(to bottom,rgba(8,8,8,.97),transparent);}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:6px;color:var(--text-mid);text-decoration:none;transition:color .2s;}
+.nav-logo:hover{color:var(--text-bright);}
+.nav-right{display:flex;align-items:center;gap:20px;}
+.nav-ep-label{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;}
+.nav-btn{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:3px;color:var(--ice-dim);cursor:pointer;border:1px solid var(--ice-dim);background:none;padding:6px 14px;transition:all .2s;}
+.nav-btn:hover{color:var(--ice);border-color:var(--ice);}
+
+/* DRAWER */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:300px;background:var(--surface2);border-left:1px solid var(--border);z-index:200;transform:translateX(100%);transition:transform .4s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;padding:60px 28px 40px;overflow-y:auto;}
+#drawer.open{transform:translateX(0);}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:199;opacity:0;pointer-events:none;transition:opacity .3s;}
+#ov.open{opacity:1;pointer-events:all;}
+.dr-title{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:5px;color:var(--text-dim);margin-bottom:28px;}
+.dr-close{position:absolute;top:20px;right:20px;font-size:18px;color:var(--text-dim);cursor:pointer;background:none;border:none;transition:color .2s;}
+.dr-close:hover{color:var(--text-bright);}
+.dr-ep{display:flex;flex-direction:column;gap:5px;padding:18px 0;border-bottom:1px solid var(--border);cursor:pointer;text-decoration:none;transition:all .2s;}
+.dr-ep:last-child{border-bottom:none;}
+.dr-ep:hover .dep-num{color:var(--ice);}
+.dr-ep:hover .dep-t{color:var(--text-bright);}
+.dep-num{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:4px;color:var(--ice-dim);transition:color .2s;}
+.dep-t{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--text-mid);font-style:italic;transition:color .2s;}
+.dep-s{font-size:11px;color:var(--text-dim);letter-spacing:1px;}
+
+/* HOME */
+#home{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:100px 20px 80px;overflow:hidden;}
+#home::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 60%,rgba(168,196,212,.04) 0%,transparent 70%),radial-gradient(ellipse 40% 50% at 15% 30%,rgba(139,32,32,.05) 0%,transparent 60%);}
+.h-tag{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:6px;color:var(--text-dim);opacity:0;animation:fadeUp 1s ease .2s forwards;margin-bottom:32px;}
+.h-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(100px,22vw,200px);letter-spacing:14px;color:var(--text-bright);line-height:.85;position:relative;opacity:0;animation:fadeUp 1.2s ease .4s forwards;}
+.h-title::after{content:'NOOB';position:absolute;inset:0;color:transparent;-webkit-text-stroke:1px var(--ice-dim);transform:translate(3px,4px);z-index:-1;}
+.h-season{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(14px,2.5vw,20px);color:var(--text-mid);margin-top:24px;opacity:0;animation:fadeUp 1s ease .7s forwards;}
+.h-div{width:1px;height:70px;background:linear-gradient(to bottom,transparent,var(--ice-dim),transparent);margin:48px auto;opacity:0;animation:fadeIn 1s ease 1s forwards;}
+.h-desc{max-width:520px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--text-dim);line-height:1.8;opacity:0;animation:fadeUp 1s ease 1.1s forwards;margin-bottom:48px;}
+.ep-grid{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp 1s ease 1.4s forwards;}
+.ep-card{width:180px;padding:22px 18px;background:var(--surface);border:1px solid var(--border);cursor:pointer;text-decoration:none;transition:all .25s;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:7px;text-align:left;}
+.ep-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--ice-dim),transparent);opacity:0;transition:opacity .25s;}
+.ep-card:hover::before{opacity:1;}
+.ep-card:hover{border-color:var(--ice-dim);transform:translateY(-3px);}
+.epc-num{font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:4px;color:var(--ice-dim);}
+.epc-title{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--text-mid);font-style:italic;line-height:1.3;}
+.epc-sub{font-size:11px;color:var(--text-dim);letter-spacing:1px;}
+.epc-arrow{margin-top:auto;padding-top:10px;font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:var(--ice-dim);}
+.scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeIn 1s ease 2s forwards;}
+.scroll-hint span{font-size:10px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--text-dim),transparent);animation:scrollPulse 2s ease infinite;}
+
+/* CHAPTER COVER */
+.chap-cover{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:100px 20px 80px;overflow:hidden;border-top:1px solid var(--border);}
+.chap-cover::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 55%,rgba(168,196,212,.035) 0%,transparent 70%),radial-gradient(ellipse 30% 40% at 10% 25%,rgba(139,32,32,.05) 0%,transparent 60%);}
+.cc-series{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:6px;color:var(--text-dim);margin-bottom:28px;}
+.cc-epnum{font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:4px;color:var(--ice-dim);text-transform:uppercase;display:block;margin-bottom:10px;}
+.cc-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,10vw,110px);letter-spacing:8px;color:var(--text-bright);line-height:.88;display:block;position:relative;}
+.cc-title::after{content:attr(data-text);position:absolute;inset:0;color:transparent;-webkit-text-stroke:1px var(--ice-dim);transform:translate(2px,3px);z-index:-1;}
+.cc-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(15px,2.8vw,22px);color:var(--text-mid);font-weight:300;margin-top:20px;display:block;}
+.cc-meta{display:flex;align-items:center;gap:20px;margin-top:48px;}
+.cc-line{width:36px;height:1px;background:var(--border);}
+.cc-meta-t{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;}
+.cc-read{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:2px;color:var(--ice-dim);text-transform:uppercase;margin-top:12px;}
+
+/* CONTENT */
+.content{max-width:700px;margin:0 auto;padding:0 28px 120px;}
+
+/* SCENE */
+.scene{margin-bottom:80px;opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s ease;}
+.scene.visible{opacity:1;transform:translateY(0);}
+.scene-header{display:flex;align-items:center;gap:20px;margin-bottom:40px;}
+.scene-tag{display:flex;flex-direction:column;gap:3px;flex-shrink:0;}
+.scene-num{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:var(--ice-dim);}
+.scene-label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:var(--text-dim);}
+.scene-line{height:1px;flex:1;background:linear-gradient(to right,var(--border),transparent);}
+
+p{margin-bottom:1.5em;color:var(--text);font-weight:300;}
+.scene>p:first-of-type::first-letter{font-family:'Cormorant Garamond',serif;font-size:4.4em;font-weight:600;float:left;line-height:.75;margin-right:8px;margin-top:8px;color:var(--text-bright);}
+
+.vo{margin:28px 0;padding:22px 28px;border-left:2px solid var(--ice-dim);background:var(--ice-glow);position:relative;}
+.vo::before{content:'V.O';position:absolute;top:-9px;left:16px;font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:3px;color:var(--ice-dim);background:var(--black);padding:0 6px;}
+.vo p{font-style:italic;color:var(--text-mid);font-size:18.5px;margin:0;line-height:1.85;}
+.vo p+p{margin-top:1em;}
+.vo p::first-letter{font-size:1em;float:none;margin:0;font-weight:300;color:inherit;}
+
+.aside{margin:28px 0;padding:18px 24px;border-left:2px solid var(--red);background:var(--red-dim);}
+.aside p{font-style:italic;color:var(--text-mid);font-size:17.5px;margin:0;}
+.aside p::first-letter{font-size:1em;float:none;margin:0;color:inherit;}
+
+.gold-block{margin:32px 0;padding:22px 28px;border-left:2px solid var(--gold);background:var(--gold-dim);}
+.gold-block p{font-style:italic;color:var(--gold);font-size:17.5px;margin:0;}
+.gold-block p::first-letter{font-size:1em;float:none;margin:0;color:inherit;}
+
+.thought{margin:28px 0;padding:20px 28px;border-left:2px solid var(--red);background:var(--red-dim);}
+.thought p{font-style:italic;color:var(--text-mid);font-size:18px;margin:0;}
+.thought p::first-letter{font-size:1em;float:none;margin:0;color:inherit;}
+
+.classified{margin:44px 0;padding:32px;background:var(--surface);border:1px solid var(--border);border-top:1px solid var(--ice-dim);position:relative;}
+.classified::before{content:'PROJECT ICEBOUND — CLASSIFIED — LEVEL 7';position:absolute;top:-10px;left:24px;font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:var(--ice);background:var(--surface);padding:0 8px;}
+.classified p{font-size:17px;color:var(--text-mid);line-height:1.9;}
+.classified p::first-letter{font-size:1em;float:none;margin:0;color:inherit;}
+.classified p strong{color:var(--ice);font-style:italic;}
+
+.notebook{margin:44px 0;padding:32px 36px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--gold);position:relative;}
+.notebook::before{content:'SỔ TAY · SERENA ADELINE · MẬT';position:absolute;top:-10px;left:20px;font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:3px;color:var(--gold);background:var(--surface);padding:0 8px;}
+.notebook p{font-size:16.5px;color:var(--text-dim);line-height:1.85;font-style:italic;margin-bottom:.8em;}
+.notebook p::first-letter{font-size:1em;float:none;margin:0;color:inherit;}
+.notebook-note{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--red);display:block;margin-top:12px;font-style:italic;}
+
+.note-block{margin:44px auto;padding:36px 36px 32px;background:var(--surface);border:1px solid var(--border);max-width:500px;position:relative;}
+.note-block::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--ice-dim),transparent);}
+.note-block::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);}
+.note-label{font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:4px;color:var(--text-dim);margin-bottom:16px;display:block;}
+.note-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--text-mid);line-height:1.8;text-align:center;}
+.note-sig{display:block;text-align:right;font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--text-dim);margin-top:16px;font-style:italic;}
+
+.com{margin:32px 0;padding:24px 28px;background:var(--surface);border:1px solid var(--border);border-top:1px solid var(--ice-dim);position:relative;}
+.com::before{content:'LIÊN LẠC NỘI BỘ · MÃ HÓA';position:absolute;top:-10px;left:20px;font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:3px;color:var(--ice-dim);background:var(--surface);padding:0 8px;}
+.com-line{display:flex;gap:14px;align-items:baseline;margin-bottom:14px;}
+.com-speaker{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:2px;flex-shrink:0;width:90px;}
+.com-j{color:var(--text-mid);}
+.com-s{color:var(--ice-dim);}
+.com-m{color:var(--red);}
+.com-text{font-family:'Crimson Pro',serif;font-size:18px;color:var(--text);line-height:1.7;}
+.com-s .com-text{color:var(--ice);}
+.com-m .com-text{color:var(--text-dim);}
+
+.dialogue{margin:32px 0;padding:0 0 0 28px;border-left:1px solid var(--border);}
+.line{display:flex;gap:14px;margin-bottom:16px;align-items:baseline;}
+.dash{color:var(--ice-dim);flex-shrink:0;font-size:22px;line-height:1;margin-top:1px;}
+.line-text{color:var(--text-bright);font-family:'Crimson Pro',serif;font-size:19.5px;line-height:1.75;}
+.attr{font-style:italic;color:var(--text-dim);font-size:16.5px;display:block;margin-top:3px;}
+.serena .line-text{color:var(--ice);}
+.serena .dash{color:var(--ice-dim);}
+
+em{font-style:italic;color:var(--ice);}
+strong{font-weight:400;color:var(--text-bright);}
+
+.break{display:flex;align-items:center;justify-content:center;gap:14px;margin:60px 0;}
+.break-dot{width:3px;height:3px;border-radius:50%;background:var(--text-dim);}
+.break-line{width:50px;height:1px;background:var(--border);}
+
+.chap-div{display:flex;align-items:center;justify-content:center;gap:24px;padding:100px 20px;}
+.chap-div-line{flex:1;max-width:200px;height:1px;background:var(--border);}
+.chap-div-text{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:5px;color:var(--text-dim);}
+
+.chapter-end{text-align:center;padding:70px 0 0;border-top:1px solid var(--border);margin-top:90px;}
+.chapter-end-label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:var(--text-dim);display:block;margin-bottom:10px;}
+.chapter-end-next{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:5px;color:var(--text-mid);display:block;text-decoration:none;}
+.chapter-end-next:hover{color:var(--text-bright);}
+
+footer{text-align:center;padding:40px 20px 60px;font-size:11px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;border-top:1px solid var(--border);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(1);}50%{opacity:1;transform:scaleY(1.3);}}
+::selection{background:var(--ice-dim);color:var(--text-bright);}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--black);}
+::-webkit-scrollbar-thumb{background:var(--ice-dim);border-radius:2px;}
+@media(max-width:600px){#topnav{padding:14px 18px;}#drawer{width:100%;}body{font-size:18px;}.content{padding:0 18px 80px;}.ep-card{width:150px;}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav id="topnav">
+  <a class="nav-logo" href="#home">NOOB</a>
+  <div class="nav-right">
+    <span class="nav-ep-label" id="nav-label">Season 01</span>
+    <button class="nav-btn" onclick="openDrawer()">Các tập ↗</button>
+  </div>
+</nav>
+
+<div id="ov" onclick="closeDrawer()"></div>
+<div id="drawer">
+  <button class="dr-close" onclick="closeDrawer()">✕</button>
+  <p class="dr-title">NOOB · Season 01</p>
+  <a class="dr-ep" href="#ep1" onclick="closeDrawer()"><span class="dep-num">TẬP 01</span><span class="dep-t">Chào Mừng Đến Với Địa Ngục</span><span class="dep-s">~20 phút</span></a>
+  <a class="dr-ep" href="#ep2" onclick="closeDrawer()"><span class="dep-num">TẬP 02</span><span class="dep-t">Mọt Sách</span><span class="dep-s">~25 phút</span></a>
+  <a class="dr-ep" href="#ep3" onclick="closeDrawer()"><span class="dep-num">TẬP 03</span><span class="dep-t">Người Đứng Sau</span><span class="dep-s">~25 phút</span></a>
+  <a class="dr-ep" href="#ep4" onclick="closeDrawer()"><span class="dep-num">TẬP 04</span><span class="dep-t">Lần Đầu Tiên Được Công Nhận</span><span class="dep-s">~25 phút</span></a>
+</div>
+
+<!-- ══════════ HOME ══════════ -->
+<section id="home">
+  <p class="h-tag">Psychological Action Romance &nbsp;·&nbsp; Season 01</p>
+  <h1 class="h-title">NOOB</h1>
+  <p class="h-season">Góc nhìn: Han Jiseok</p>
+  <div class="h-div"></div>
+  <p class="h-desc">Chàng thiên tài với IQ 156 không thể giải thích tại sao mình yêu một kẻ thái nhân cách. Nàng đặc vụ CIA với đôi mắt đã bị đóng băng từ thời thơ ấu. Một câu chuyện tình yêu chậm đến mức đau đớn.</p>
+  <div class="ep-grid">
+    <a class="ep-card" href="#ep1"><span class="epc-num">TẬP 01</span><span class="epc-title">Chào Mừng Đến Với Địa Ngục</span><span class="epc-sub">~20 phút</span><span class="epc-arrow">Đọc →</span></a>
+    <a class="ep-card" href="#ep2"><span class="epc-num">TẬP 02</span><span class="epc-title">Mọt Sách</span><span class="epc-sub">~25 phút</span><span class="epc-arrow">Đọc →</span></a>
+    <a class="ep-card" href="#ep3"><span class="epc-num">TẬP 03</span><span class="epc-title">Người Đứng Sau</span><span class="epc-sub">~25 phút</span><span class="epc-arrow">Đọc →</span></a>
+    <a class="ep-card" href="#ep4"><span class="epc-num">TẬP 04</span><span class="epc-title">Lần Đầu Tiên Được Công Nhận</span><span class="epc-sub">~25 phút</span><span class="epc-arrow">Đọc →</span></a>
+  </div>
+  <div class="scroll-hint"><span>Kéo xuống</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- ══════════ TẬP 1 ══════════ -->
+<div id="ep1">
+<section class="chap-cover">
+  <p class="cc-series">Season 01</p>
+  <span class="cc-epnum">Tập 01</span>
+  <span class="cc-title" data-text="CHÀO MỪNG ĐẾN VỚI ĐỊA NGỤC">CHÀO MỪNG ĐẾN VỚI ĐỊA NGỤC</span>
+  <span class="cc-sub">Tôi ký vì một câu hỏi</span>
+  <div class="cc-meta"><div class="cc-line"></div><span class="cc-meta-t">Góc nhìn · Han Jiseok</span><div class="cc-line"></div></div>
+  <p class="cc-read">~20 phút đọc</p>
+</section>
+<main class="content">
+
+<section class="scene" data-ep="1">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">01</span><span class="scene-label">Seoul · Lúc hai giờ sáng</span></div><div class="scene-line"></div></div>
+  <p>Có những quyết định mà người ta đưa ra trong trạng thái tỉnh táo hoàn toàn, biết rõ rằng mình đang sai nhưng vẫn cứ làm. Tôi đặt bút ký vào bản hợp đồng của CIA lúc hai giờ sáng, trong một căn phòng khách sạn ở Seoul mà mùi thảm ướt làm tôi muốn nôn, với một tách cà phê nguội ngắt trên bàn và tấm bằng Đại học Quốc gia còn chưa ráo mực.</p>
+  <p>Tôi không có lý do gì chính đáng để làm điều đó. Không phải vì tình yêu Tổ quốc — Tổ quốc của tôi là Hàn Quốc và họ cũng chẳng nhờ tôi làm gì. Không phải vì tiền. Không phải vì hoài bão — tôi là một đứa mồ côi lớn lên trong trại trẻ, hoài bão là một từ xa xỉ mà mãi đến năm mười lăm tuổi tôi mới học được nghĩa.</p>
+  <p>Tôi ký vì một câu hỏi. Câu hỏi đó liên quan đến một đôi mắt mà tôi đã nhìn thấy trong một bức ảnh được chèn vào cuối tập hồ sơ tuyển dụng của họ — ảnh chụp từ xa, không rõ nét, nhưng đủ để nhìn thấy đôi mắt nâu đen tối của người phụ nữ đứng giữa khung cảnh hoang tàn, tay buông thõng, mặt quay đi, như thể thế giới xung quanh hoàn toàn không tồn tại.</p>
+  <p>Tôi đã nhìn bức ảnh đó trong mười lăm phút. Rồi tôi ký tên.</p>
+  <div class="thought"><p>Câu hỏi của tôi rất đơn giản: <em>Tại sao một người lại có đôi mắt như vậy?</em></p></div>
+</section>
+
+<section class="scene" data-ep="1">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">02</span><span class="scene-label">Langley · Ngày đầu tiên</span></div><div class="scene-line"></div></div>
+  <p>Trụ sở của CIA ở Langley, Virginia, không trông giống trong phim. Không có hành lang bí ẩn, không có đèn mờ. Chỉ là một tòa nhà văn phòng chính phủ thông thường với màu sơn xám xịt và mùi nước tẩy đủ mạnh để giết chết cảm giác lãng mạn của bất kỳ ai.</p>
+  <p>Tôi đến lúc tám giờ sáng thứ Hai, mặc chiếc áo sơ mi nhàu nhĩ mà tôi đã quên ủi từ tuần trước, cặp kính cận dày cộp bị lệch sang một bên vì tôi ngủ thiếp đi trên máy bay. Tôi cao một mét chín mươi ba, nhưng gầy đến mức cái áo sơ mi rộng thùng thình trông như được khoác lên một cái mắc áo.</p>
+  <p>Người đầu tiên tôi gặp là một gã tóc vàng, vai rộng như tủ lạnh:</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Mày là thằng Hàn Quốc được tuyển vào vì mấy cái mật mã hả?</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Ừ, đúng rồi đấy. <span class="attr">Tôi đẩy kính lên.</span> Tôi là Jiseok.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Ôi trời ơi. Tao tưởng ít nhất mày cũng trông giống đặc vụ chứ.</span></div>
+  </div>
+  <p>Tên gã là Marcus. Gã sẽ trở thành người đầu tiên đặt cho tôi cái biệt danh mà tôi phải mang suốt ba tháng đầu tiên: <em>Mọt Sách</em>.</p>
+</section>
+
+<section class="scene" data-ep="1">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">03</span><span class="scene-label">Phòng tập · Ba giây</span></div><div class="scene-line"></div></div>
+  <p>Buổi chiều hôm đó, họ xếp tất cả tân binh vào một phòng tập lớn với sàn đệm xanh. Mùi mồ hôi và cao su trộn lẫn thành một thứ mùi đặc trưng mà tôi sẽ không bao giờ quên.</p>
+  <p>Huấn luyện viên — một người đàn ông trung niên với cổ to bằng đùi tôi — nhìn chúng tôi với vẻ mặt của một người đang đứng trước một lô hàng kém chất lượng. Ông ta gọi một cái tên.</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Adeline.</span></div>
+  </div>
+  <p>Đó là lần đầu tiên tôi nghe cái tên đó. Cô ấy bước ra từ góc phòng mà tôi đã nhìn vào cả chục lần mà không nhận ra có ai đứng đó. Khi cô ấy bước ra giữa phòng, không khí dường như thay đổi — không phải theo kiểu lãng mạn như trong tiểu thuyết, mà theo kiểu như khi nhiệt độ đột ngột giảm xuống vài độ.</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Han. Mày lên.</span></div>
+  </div>
+  <p>Khoảng thời gian từ lúc tôi bước vào tư thế chiến đấu đến lúc tôi nằm ngửa nhìn lên trần nhà là đúng ba giây. Cô ấy bước qua tôi như thể tôi chưa bao giờ tồn tại.</p>
+  <div class="thought"><p>Câu hỏi trong đầu tôi đổi thành: <em>Tại sao một người lại trở thành như vậy?</em></p></div>
+</section>
+
+<section class="scene" data-ep="1">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">04</span><span class="scene-label">Lớp học · Ba mươi giây</span></div><div class="scene-line"></div></div>
+  <p>Ba tháng đầu tiên ở CIA là quãng thời gian tệ nhất trong cuộc đời tôi. Tôi bị đánh knock-out trung bình bốn lần một tuần. Tôi bắn hụt một mục tiêu đứng yên ở mười lăm mét, bảy phát liên tiếp, trong khi cả đội đứng xem với vẻ mặt không thể mô tả nổi.</p>
+  <p>Nhưng khi giáo viên phân tích đưa ra một bài toán mật mã mà ông ta gọi là <em>"bài tập tuần này, có thể mất hai đến ba ngày"</em> — tôi đã giải nó trong ba mươi giây. Cả phòng im lặng.</p>
+  <p>Tôi quay lại chỗ ngồi và nhận ra Serena Adeline đang nhìn tôi — không phải nhìn với sự kinh ngạc hay ấn tượng, mà là một cái nhìn đánh giá lạnh lùng, ngắn gọn, như thể cô ấy vừa cập nhật một dòng dữ liệu trong đầu. Rồi cô quay đi. Nhưng tôi đã thấy.</p>
+</section>
+
+<section class="scene" data-ep="1">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">05</span><span class="scene-label">Tập tin mật · Dự án Băng Giá</span></div><div class="scene-line"></div></div>
+  <p>Tôi tìm thấy tập tin đó vào tháng thứ hai. Không phải bởi vì tôi được phép truy cập. Tôi không được phép. Nhưng tôi có khả năng giải mã mọi thứ — bao gồm cả hệ thống bảo mật của CIA.</p>
+  <div class="classified">
+    <p>Người ta tìm thấy cô bé ở sân bay JFK vào một buổi chiều mùa đông. Không có hành lý. Không có giấy tờ. Chỉ có một con gấu bông sờn chỉ và một chiếc túi nhỏ đựng vài bộ quần áo.</p>
+    <p>Cô bé không trả lời bất kỳ ai. Chỉ ngồi đó, trên chiếc ghế chờ cứng nhắc, đôi chân nhỏ xíu không chạm tới sàn nhà, và nhìn chằm chằm vào dòng người qua lại với đôi mắt đen láy không chút cảm xúc.</p>
+    <p>Sau ba tháng trong trại tạm trú, một người đàn ông đã đến. Ông ta ngồi xuống và hỏi bằng giọng bình thản đến mức gần như tàn nhẫn: <strong>— Cháu có muốn trở nên mạnh mẽ không? Mạnh mẽ đến mức không ai có thể bỏ rơi cháu nữa. Bởi vì cháu sẽ không cần bất kỳ ai hết.</strong></p>
+    <p>Lần đầu tiên sau ba tháng, cô bé nhìn vào mắt một người. Bàn tay nhỏ xíu của cô đã nắm lấy tay ông ta. Và đó là ngày Serena Adeline được sinh ra.</p>
+  </div>
+  <p>Họ gọi nó là <em>Dự án Băng Giá</em>. Hai mươi ba đứa trẻ. Mười chín đứa đã gục ngã. Ba sống sót. Một thực sự "thành công". CIA gọi đó là thành công.</p>
+  <div class="thought"><p>Cô ấy không vô cảm. Cô ấy đã bị dạy phải vô cảm. Đó là hai thứ hoàn toàn khác nhau.</p></div>
+</section>
+
+<section class="scene" data-ep="1">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">06</span><span class="scene-label">Phòng ngủ · Thư mục Tại Sao</span></div><div class="scene-line"></div></div>
+  <p>Sáng hôm sau, tôi đến phòng tập lúc năm giờ sáng. Lúc sáu giờ, cô ấy bước vào và thấy tôi đang cố kéo xà với đôi tay đã run bần bật. Tôi buông tay, ngã xuống sàn, đứng dậy.</p>
+  <div class="dialogue">
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Mày ở đây từ khi nào vậy?</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Từ lúc năm giờ sáng. <span class="attr">Tôi đẩy kính lên.</span> Tôi... tập thêm.</span></div>
+  </div>
+  <p>Cô ấy nhìn tôi thêm một giây, rồi bước qua và bắt đầu tập của mình. Không một lời nhận xét. Không có gì. Đó là cuộc trò chuyện đầu tiên của chúng tôi. Hai câu. Tôi đã đếm.</p>
+  <p>Đêm đó, tôi tạo một thư mục mới trong máy tính. Đặt tên nó là <em>Tại Sao</em>. Và tôi tự hứa: tôi sẽ không bỏ chạy.</p>
+  <div class="chapter-end">
+    <span class="chapter-end-label">Hết tập 01 — tiếp tục</span>
+    <a class="chapter-end-next" href="#ep2">Tập 02 · Mọt Sách ↓</a>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="chap-div"><div class="chap-div-line"></div><span class="chap-div-text">Tập 02</span><div class="chap-div-line"></div></div>
+
+<!-- ══════════ TẬP 2 ══════════ -->
+<div id="ep2">
+<section class="chap-cover">
+  <p class="cc-series">Season 01</p>
+  <span class="cc-epnum">Tập 02</span>
+  <span class="cc-title" data-text="MỌT SÁCH">MỌT SÁCH</span>
+  <span class="cc-sub">Ngốc không có nghĩa là sai</span>
+  <div class="cc-meta"><div class="cc-line"></div><span class="cc-meta-t">Góc nhìn · Han Jiseok</span><div class="cc-line"></div></div>
+  <p class="cc-read">~25 phút đọc</p>
+</section>
+<main class="content">
+
+<section class="scene" data-ep="2">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">01</span><span class="scene-label">Phòng tập · Bảy giây</span></div><div class="scene-line"></div></div>
+  <p>Một tuần sau cái ngày tôi hỏi cô ấy dạy mình đối kháng, tôi đã có thể đứng vững trước cô ấy trong bảy giây. Tuần trước là ba giây. Tuần trước nữa là hai giây. Bảy giây là kỷ lục cá nhân, và tôi đủ tỉnh táo để không hét lên vì phấn khích.</p>
+  <div class="vo">
+    <p>Đây là những gì tôi học được: Cô ấy không dạy theo kiểu giải thích — cô ấy dạy theo kiểu đánh. Tôi làm sai một động tác, cô ấy đánh tôi. Nhưng cô ấy chưa bao giờ bỏ đi trước khi tôi đứng dậy. Tôi mất mấy ngày mới nhận ra điều đó.</p>
+  </div>
+  <p>Sau cú ngã thứ ba của buổi sáng hôm đó, khi tôi nằm trên sàn thở hổn hển, tôi nghe tiếng bước chân nhẹ. Một chai nước lạnh được đặt xuống sàn ngay cạnh tay tôi. Khi tôi ngồi dậy, cô ấy đã quay đi, đang với tay lên thanh xà để bắt đầu bài tập của mình. Chai nước chưa mở nắp. Chỉ đặt đó, ngang tầm tay tôi, ở vị trí mà chỉ tôi mới thấy.</p>
+  <div class="vo"><p>Tôi đã ngồi đó cầm chai nước trong tay mà không mở ra. Không phải vì không khát. Mà vì tôi đang cố hiểu xem điều vừa xảy ra có nghĩa là gì. Serena Adeline vừa đặt cho tôi một chai nước. Không nói gì. Không nhìn tôi. Như thể đó là điều hiển nhiên nhất trên thế giới.</p></div>
+</section>
+
+<section class="scene" data-ep="2">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">02</span><span class="scene-label">Phòng thay đồ · James</span></div><div class="scene-line"></div></div>
+  <p>Mọi chuyện tốt đẹp cho đến khi tôi bước vào phòng thay đồ. Marcus đang đứng đó cùng Brick và một gã thứ ba với vẻ mặt của những người đã có kế hoạch từ trước.</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Chào buổi sáng, Mọt Sách. — Marcus giơ cao cái quần của tôi. — Mày có vẻ thiếu gì đó.</span></div>
+  </div>
+  <div class="aside"><p>Có những khoảnh khắc mà người ta nhận ra rằng IQ cao không giúp ích gì trong một số tình huống nhất định. Đây là một trong những khoảnh khắc đó.</p></div>
+  <p>Họ đi ra, bỏ lại tôi một mình trong phòng thay đồ với tủ khóa trống rỗng số mười bảy. Tôi tìm được cứu cánh ở một xe đẩy của nhân viên vệ sinh: một bộ đồ lao công màu xanh lá cây đậm, rộng lùng thùng, với tên "JAMES" thêu bằng chỉ đỏ ở túi ngực trái.</p>
+  <div class="aside"><p>James rõ ràng to hơn tôi nhiều theo chiều ngang và thấp hơn nhiều theo chiều dọc. Ống quần phủ kín cả gót chân. Tôi phải dùng dây buộc túi bịt lại để giữ quần không rơi.</p></div>
+</section>
+
+<section class="scene" data-ep="2">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">03</span><span class="scene-label">Hồ bơi · Jiseok</span></div><div class="scene-line"></div></div>
+  <p>Tôi đang tìm đường về phòng thì đi ngang qua khu vực hồ bơi và đứng sững lại. Serena đang ở đó. Không phải trong bộ đồ bơi — cô mặc áo phông đen dài tay và quần đùi thể thao đen, che kín gần như toàn bộ cơ thể. Cô không bơi, mà đang tập các bài tập chịu lực dưới nước với sự chính xác của một cái máy được lập trình.</p>
+  <div class="vo"><p>Cô ấy mặc quần áo như thể đang chuẩn bị cho một cuộc chiến, ngay cả khi không có kẻ thù nào ở đây. Tôi tự hỏi liệu có phải cô ấy luôn như vậy không — luôn được bọc thép, ngay cả khi không có ai đang nhìn.</p></div>
+  <p>Cô ấy dừng lại, ngước lên, và đôi mắt nâu đen trầm quét qua tôi — từ cái tên JAMES trên ngực, lên đến cặp kính mờ hơi nước, đến mái tóc rối bù. Khóe môi cô nhếch lên. Không phải nụ cười. Chỉ là một sự nhúc nhích nhỏ, thoáng qua trong chưa đầy một giây.</p>
+  <div class="dialogue">
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Mày định đứng đó nhìn mãi à? Che lại đi, Jiseok.</span></div>
+  </div>
+  <div class="vo"><p>Lần đầu tiên kể từ khi tôi đặt chân đến CIA, cô ấy gọi tên tôi. Không phải "mọt sách". Không phải "Han". Jiseok. Tôi không chắc cô ấy có biết điều đó có ý nghĩa gì không. Nhưng tôi biết.</p></div>
+</section>
+
+<section class="scene" data-ep="2">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">04</span><span class="scene-label">Diễn tập · Mô hình</span></div><div class="scene-line"></div></div>
+  <p>Kiểm tra giữa kỳ: Đội Xanh giải cứu con tin, Đội Đỏ đóng vai khủng bố. Serena chỉ huy Đội Xanh. Tôi điều phối thông tin từ phòng điều hành.</p>
+  <p>Mười phút vào diễn tập, tôi nhận ra hệ thống camera được bố trí theo một mô hình quá đều đặn — và chính sự hoàn hảo đó là vấn đề. Tôi phóng to camera số mười bảy và thấy một sợi dây nylon trong suốt giăng ngang hành lang ở độ cao mắt cá chân.</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Adeline. Đi đường khác. Hành lang B tầng ba có bẫy. Dây nylon, độ cao mắt cá chân.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Xác nhận. Chúng tôi chuyển sang đường ống thông gió.</span></div>
+  </div>
+  <p>Một giờ mười bảy phút sau, Đội Xanh hoàn thành nhiệm vụ. Không có thương vong mô phỏng nào. Huấn luyện viên gật đầu với tôi và nói hai từ chưa từng có trong ba tháng qua:</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Khá lắm, Han.</span></div>
+  </div>
+</section>
+
+<section class="scene" data-ep="2">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">05</span><span class="scene-label">Phòng phân tích · Đêm muộn</span></div><div class="scene-line"></div></div>
+  <p>Lúc nửa đêm, tôi mở thư mục "Tại Sao" và bắt đầu gõ — không phải phân tích, không phải báo cáo. Chỉ là những từ đang cần được viết ra. Tôi viết về cô ấy, về cô bé ở sân bay JFK, về tất cả những câu hỏi còn bỏ ngỏ. Và tôi kết thúc bằng một dòng không có kế hoạch trước:</p>
+  <div class="note-block">
+    <span class="note-label">Han Jiseok · 02:47 sáng · Phòng phân tích</span>
+    <p class="note-text">Tôi không biết ai đã bỏ cô lại ở sân bay. Nhưng tôi biết một điều: tôi sẽ là người đầu tiên không bỏ chạy.</p>
+    <span class="note-sig">— J.</span>
+  </div>
+  <p>Tôi in nó ra, gấp lại, đặt xuống bàn — và quên nó ở đó.</p>
+</section>
+
+<section class="scene" data-ep="2">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">06</span><span class="scene-label">Phòng phân tích · Tờ giấy gấp lại</span></div><div class="scene-line"></div></div>
+  <p>Sáng hôm sau tôi nhớ ra tờ giấy và chạy về phòng phân tích. Cửa đang mở. Serena đứng đó, tờ giấy trong tay, đang đọc. Lưng quay về phía tôi.</p>
+  <p>Tôi bước vào. Cô quay lại.</p>
+  <div class="dialogue">
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Tao biết mày đã đọc hồ sơ của tao. Hồ sơ kia. Tao không hỏi về quyền truy cập — tao hỏi tại sao mày vẫn ở đây.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Bởi vì tôi đã hứa với chính mình. <span class="attr">Tôi nói. Giọng không run.</span> Tôi sẽ là người đầu tiên không bỏ chạy.</span></div>
+  </div>
+  <p>Im lặng dài. Rồi cô quay người về phía cửa.</p>
+  <div class="dialogue">
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Mày không cần tập thêm nữa đâu. Mày đã đứng vững rồi.</span></div>
+  </div>
+  <p>Khi tôi nhìn xuống bàn, tờ giấy đã được đặt trở lại. Nhưng nó đã được gấp lại — không phải theo nếp gấp cũ vội vàng của tôi, mà theo nếp mới, cẩn thận, đều đặn, như thể người gấp đã dành thời gian.</p>
+  <p>Cuối chiều, trên bệ cửa sổ trước phòng tôi: một lon cà phê lạnh. Mặt sau có một mảnh giấy nhỏ dán bằng băng dính trong.</p>
+  <div class="gold-block"><p>Đừng để bị bắt nạt nữa.</p></div>
+  <p>Chữ viết tay. Nét cứng và sắc. Không có chữ ký. Không cần chữ ký.</p>
+  <div class="vo"><p>Đó là ngôn ngữ của cô ấy. Không phải lời nói. Hành động nhỏ, chính xác, không thừa không thiếu. Và tôi đã mất ba tháng để học đọc được ngôn ngữ đó.</p></div>
+  <div class="chapter-end">
+    <span class="chapter-end-label">Hết tập 02 — tiếp tục</span>
+    <a class="chapter-end-next" href="#ep3">Tập 03 · Người Đứng Sau ↓</a>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="chap-div"><div class="chap-div-line"></div><span class="chap-div-text">Tập 03</span><div class="chap-div-line"></div></div>
+
+<!-- ══════════ TẬP 3 ══════════ -->
+<div id="ep3">
+<section class="chap-cover">
+  <p class="cc-series">Season 01</p>
+  <span class="cc-epnum">Tập 03</span>
+  <span class="cc-title" data-text="NGƯỜI ĐỨNG SAU">NGƯỜI ĐỨNG SAU</span>
+  <span class="cc-sub">Tôi biết. Tôi không biết tại sao. Nhưng tôi biết.</span>
+  <div class="cc-meta"><div class="cc-line"></div><span class="cc-meta-t">Góc nhìn · Han Jiseok</span><div class="cc-line"></div></div>
+  <p class="cc-read">~25 phút đọc</p>
+</section>
+<main class="content">
+
+<section class="scene" data-ep="3">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">01</span><span class="scene-label">Phòng điều hành · Mười bảy phút</span></div><div class="scene-line"></div></div>
+  <p>Nhiệm vụ thực địa đầu tiên của tôi không phải là một nhiệm vụ theo nghĩa truyền thống. Tôi không ra ngoài. Tôi không cầm súng. Tôi ngồi trong một căn phòng tối, trước dàn màn hình, và nhìn. Nhưng đôi khi, nhìn là đủ để thay đổi mọi thứ.</p>
+  <div class="vo"><p>Đây là lần đầu tiên không phải diễn tập. Đây là lần đầu tiên nếu tôi sai, người ta sẽ chết. Không phải "thương vong mô phỏng". Người chết thật sự. Và tôi biết điều đó, và tôi cảm thấy nó trong từng ngón tay mỗi khi tôi chạm vào bàn phím.</p></div>
+  <p>Mười bảy phút vào nhiệm vụ, mọi thứ đang diễn ra theo đúng kế hoạch. Và rồi tôi cảm thấy điều đó — không phải trên màn hình, không phải trong dữ liệu. Một thứ gì đó không ổn. Tôi nhắm mắt, hình dung toàn bộ tòa nhà, và thấy nó: bọn khủng bố đang dồn đội của Serena vào một góc — không phải bằng tường, mà bằng thời gian. Có một tủ điều khiển phụ ở tầng hầm không có trên bản vẽ chính thức. Trong bảy phút, toàn bộ lối ra sẽ bị khóa.</p>
+  <div class="com">
+    <div class="com-line com-j"><span class="com-speaker">JISEOK</span><span class="com-text">Adeline. Rút lui ngay. Tất cả. Còn chưa đầy bảy phút nữa tòa nhà sẽ bị khóa toàn bộ lối ra.</span></div>
+    <div class="com-line com-s"><span class="com-speaker">SERENA</span><span class="com-text">Nguồn tin?</span></div>
+    <div class="com-line com-j"><span class="com-speaker">JISEOK</span><span class="com-text">Tôi không có nguồn tin có thể xác minh. Nhưng tôi biết. Cô phải tin tôi.</span></div>
+    <div class="com-line com-m"><span class="com-speaker">MARCUS</span><span class="com-text">Cái gì? Rút lui vì một linh cảm của Mọt Sách à?</span></div>
+    <div class="com-line com-s"><span class="com-speaker">SERENA</span><span class="com-text">Tao nói rút lui. Tất cả.</span></div>
+  </div>
+  <p>Họ ra ngoài lúc sáu phút bốn mươi hai giây. Mười tám giây sau đó, toàn bộ các lối ra của tòa nhà đóng sập.</p>
+  <div class="vo"><p>Tôi đã đúng. Nhưng tôi không biết tại sao mình đúng. Không có thuật toán nào dẫn tôi đến kết luận đó. Chỉ là một cái biết — sâu và chắc và không thể phủ nhận. Và cô ấy đã tin nó.</p></div>
+</section>
+
+<section class="scene" data-ep="3">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">02</span><span class="scene-label">Phòng y tế · Cuốn sổ tay</span></div><div class="scene-line"></div></div>
+  <p>Sau nhiệm vụ, Serena ngồi trên giường y tế, vai trái đã được băng bó. Cô bị thương khi lao vào đỡ một phát đạn cho Marcus. Tôi gõ cửa lúc tám giờ tối.</p>
+  <p>Trên bàn cạnh giường cô có một cuốn sổ tay đang mở — bản vẽ toàn bộ tòa nhà từ nhiệm vụ, được vẽ bằng tay với độ chính xác đến mức tôi phải nhìn hai lần để chắc chắn mình không đang nhìn bản vẽ kỹ thuật chính thức.</p>
+  <div class="notebook">
+    <p><em>T3, hành lang B:</em> Camera góc chết 2.3m từ ngưỡng cửa. Lần sau kiểm tra kỹ hơn.</p>
+    <p><em>T-1, khu hầm:</em> Tủ điều khiển phụ — không ghi trong bản vẽ chính thức. <strong>Hỏi nguồn tin về lịch sử cài đặt.</strong></p>
+    <span class="notebook-note">★ Lối thoát phụ: Luôn kiểm tra hai lần. Không có ngoại lệ. Lần trước suýt chết vì không kiểm tra.</span>
+  </div>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Cô đã vẽ cái này từ trước khi chúng ta vào. Cô đã đến khảo sát tận nơi.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Hai ngày trước. Cải trang là nhân viên điện lực.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Và cô không chia sẻ với ai?</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Những gì chưa được kiểm chứng thì không nên chia sẻ. Tao cần thấy tận mắt trước.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Nhưng cô đã tin tôi. Lúc tôi nói rút lui mà không có bằng chứng nào.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Tao không biết mày đúng. Tao chỉ biết mày chưa bao giờ đưa ra thứ gì mà không có cơ sở. Và cái tủ điều khiển phụ — tao đã ghi chú về nó nhưng chưa kịp xác minh. Khi mày đề cập, tao đã nhớ đến ghi chú đó.</span></div>
+  </div>
+  <p>Cô ấy đã lao vào đỡ đạn cho Marcus. Tôi nhìn vào cuốn sổ — dòng chữ đỏ về lối thoát phụ — và hỏi về Berlin. Cô kể bằng giọng đều đều: bốn năm trước, một đồng đội đã chết vì cô không kiểm tra kỹ lối thoát phụ phía đông. Cô đã đề nghị chịu trách nhiệm.</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Cô đã chọn cứu Marcus hôm nay. Đó là lựa chọn. Động cơ không thay đổi bản chất của quyết định.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Mày phân tích kỳ lạ lắm.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Tao biết. Người ta hay nói vậy.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Tao nói theo nghĩa... không phải tiêu cực.</span></div>
+  </div>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">À, thêm một điều — thuốc giảm đau của CIA thường mạnh hơn người ta nghĩ. Khi nó hết tác dụng sẽ đau hơn lúc đầu. Cô nhớ không dùng tay trái để nâng đồ nặng mấy ngày đầu nhé.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Mày biết chuyện này từ đâu vậy?</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Tao đọc về nó. Sau lần đầu tiên cô bị thương trong diễn tập, tao đã đọc về tất cả các loại thuốc CIA dùng cho đặc vụ chiến đấu.</span></div>
+  </div>
+  <p>Im lặng. Rồi:</p>
+  <div class="dialogue">
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Cảm ơn.</span></div>
+  </div>
+  <div class="vo"><p>Hai chữ. Đơn giản. Nhưng đây là lần đầu tiên Serena Adeline nói cảm ơn với tôi.</p></div>
+</section>
+
+<section class="scene" data-ep="3">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">03</span><span class="scene-label">Sân thượng · Hai người</span></div><div class="scene-line"></div></div>
+  <p>Tôi lên sân thượng lúc mười giờ đêm, không có kế hoạch. Đây là nơi tôi đã từng thấy cô ấy đứng một mình, lần đó tôi không dám đến gần.</p>
+  <p>Đêm nay, tôi nghe tiếng bước chân sau lưng. Và tôi biết đó là ai.</p>
+  <div class="dialogue">
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Tao tưởng mày về phòng rồi.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Tao ghé qua đây trước. Cô không nên ra ngoài — trời lạnh sẽ làm cơ bị co lại và đau hơn đấy.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Tao hay ra đây sau nhiệm vụ. Để sắp xếp lại đầu óc.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Tao biết. Tao đã thấy cô ở đây một lần trước rồi đấy.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Tao biết mày đã thấy. Tao nghe tiếng bước chân. Tao biết ai đang đứng sau lưng mình bằng tiếng bước chân.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Và cô không nói gì lần đó.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Mày không đến gần. Mày chỉ đứng đó. Đó là lý do tao không nói gì.</span></div>
+  </div>
+  <div class="vo"><p>Cô ấy không cần ai đến gần và hỏi "cô có ổn không". Cô ấy chỉ cần một người ở đó. Im lặng. Không đòi hỏi gì. Và tôi đã làm điều đó mà không biết rằng mình đang làm đúng.</p></div>
+  <p>Chúng tôi đứng trên sân thượng nhìn xuống Washington D.C. về đêm trong im lặng dài. Rồi:</p>
+  <div class="dialogue">
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Hôm nay mày đã làm tốt.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Tao đã may mắn.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Không. May mắn không giải thích được điều đó. Mày biết bằng cách nào đó mà tao không hiểu. Và mày đã nói ra dù không có bằng chứng. Đó không phải là may mắn.</span></div>
+  </div>
+  <p>Trong phòng, tôi tạo thêm một thư mục mới bên cạnh "Tại Sao". Tôi đặt tên nó là <em>Tôi Biết</em>.</p>
+  <div class="chapter-end">
+    <span class="chapter-end-label">Hết tập 03 — tiếp tục</span>
+    <a class="chapter-end-next" href="#ep4">Tập 04 · Lần Đầu Tiên Được Công Nhận ↓</a>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="chap-div"><div class="chap-div-line"></div><span class="chap-div-text">Tập 04</span><div class="chap-div-line"></div></div>
+
+<!-- ══════════ TẬP 4 ══════════ -->
+<div id="ep4">
+<section class="chap-cover">
+  <p class="cc-series">Season 01</p>
+  <span class="cc-epnum">Tập 04</span>
+  <span class="cc-title" data-text="CHUYÊN VIÊN PHÂN TÍCH HAN">CHUYÊN VIÊN PHÂN TÍCH HAN</span>
+  <span class="cc-sub">Lần đầu tiên được công nhận</span>
+  <div class="cc-meta"><div class="cc-line"></div><span class="cc-meta-t">Góc nhìn · Han Jiseok</span><div class="cc-line"></div></div>
+  <p class="cc-read">~25 phút đọc</p>
+</section>
+<main class="content">
+
+<section class="scene" data-ep="4">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">01</span><span class="scene-label">Phòng họp · Chuyên viên phân tích Han</span></div><div class="scene-line"></div></div>
+  <p>Buổi họp giao ban sau nhiệm vụ diễn ra vào sáng thứ Tư, lúc chín giờ, trong căn phòng họp lớn nhất của trụ sở — loại phòng mà tôi thường chỉ đi qua hành lang phía ngoài và nhìn vào qua cửa kính. Lần đầu tiên tôi ngồi bên trong.</p>
+  <p>Có mười bảy người trong phòng. Đội đặc nhiệm, ban chỉ huy, và vài gương mặt mà tôi không nhận ra nhưng đoán là từ các bộ phận khác nhau của CIA. Tôi ngồi ở cuối bàn — vị trí thường dành cho những người có cấp bậc thấp nhất, hoặc những người mà mọi người chưa quyết định xếp vào đâu.</p>
+  <p>Trưởng ban chỉ huy, một người phụ nữ tóc bạc mà tôi chỉ biết với chức danh "Giám đốc Chen", mở đầu cuộc họp bằng một bản tóm tắt nhiệm vụ ngắn gọn và khô khan theo đúng phong cách CIA. Rồi bà dừng lại, nhìn vào tờ báo cáo trên tay, và nói một điều mà tôi chưa chuẩn bị để nghe:</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Chuyên viên phân tích Han.<span class="attr">— Bà Chen nhìn về phía tôi.</span> Báo cáo của anh về tủ điều khiển phụ tầng hầm đã được xác minh sau khi FBI tiếp cận hiện trường. Đây là loại thông tin không có trong bất kỳ hồ sơ nào chúng tôi có. Tôi muốn anh giải thích phương pháp.</span></div>
+  </div>
+  <p>Cả phòng nhìn về phía tôi. Mười bảy cặp mắt. Tôi đẩy kính lên và nghĩ trong khoảng nửa giây về cách trình bày điều này sao cho nghe có vẻ chuyên nghiệp và có hệ thống.</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Dạ thưa bà, tôi không có phương pháp cụ thể nào có thể trình bày bằng công thức ạ.<span class="attr">— Tôi nói thẳng.</span> Tôi nhìn vào mô hình tổng thể của các camera, nhận ra nó quá đều đặn, suy ra rằng sự đều đặn đó che giấu một điểm mù có chủ ý. Và khi tôi hình dung toàn bộ tòa nhà trong đầu, tôi biết điểm mù đó nằm ở đâu. Đó không phải là phân tích theo nghĩa thông thường — đó gần hơn với... nhận dạng mô hình. Tôi không biết gọi nó là gì chính xác hơn ạ.</span></div>
+  </div>
+  <p>Im lặng. Giám đốc Chen nhìn tôi một lúc, rồi ghi chú gì đó vào tờ giấy.</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Chúng tôi sẽ muốn phát triển thêm về khả năng này.<span class="attr">— Bà nói.</span> Anh sẽ làm việc trực tiếp với bộ phận phân tích chiến lược từ tuần tới.</span></div>
+  </div>
+  <p>Tôi gật đầu. Đây là lần đầu tiên tôi được giao một nhiệm vụ dài hạn có cấu trúc — không phải "tân binh hỗ trợ", mà là một vị trí thực sự trong một bộ phận thực sự.</p>
+  <div class="vo"><p>Tôi không biết mình cảm thấy gì. Không phải hãnh diện — hãnh diện thường đi kèm với một cảm giác nhẹ nhõm mà tôi không có. Không phải hài lòng — hài lòng thường kết thúc một quá trình, và tôi không cảm thấy bất kỳ thứ gì đang kết thúc cả. Chỉ là một thứ gì đó rất nhỏ đã dịch chuyển ở đâu đó bên trong — như một bánh răng đã vào đúng vị trí sau một thời gian dài quay sai.</p></div>
+</section>
+
+<section class="scene" data-ep="4">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">02</span><span class="scene-label">Hành lang · Marcus</span></div><div class="scene-line"></div></div>
+  <p>Cuộc họp kết thúc lúc mười giờ rưỡi. Tôi đang đi qua hành lang, đầu óc vẫn đang xử lý những gì vừa xảy ra, thì nghe tiếng bước chân quen thuộc đuổi theo mình từ phía sau.</p>
+  <p>Marcus.</p>
+  <p>Tôi dừng lại. Chuẩn bị tinh thần. Trong ba tháng qua, Marcus theo đuổi tôi trong hành lang thường có nghĩa là một trong ba điều: bắt nạt, nhạo báng, hoặc cả hai cùng một lúc. Tôi chờ đợi.</p>
+  <p>Nhưng lần này gã dừng lại cách tôi khoảng một mét và chỉ đứng đó, tay trong túi, nhìn sang hướng khác — theo cái cách của người đang chuẩn bị nói một điều mà họ đã luyện tập nhiều lần nhưng vẫn thấy khó.</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Jiseok.<span class="attr">— Gã bắt đầu. Không phải "Mọt Sách". Jiseok. Đây là lần đầu tiên.</span></span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Ừ?</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Mày đã cứu cả đội hôm đó.<span class="attr">— Gã nói. Giọng bình thường, không có âm điệu thường thấy của sự chế giễu.</span> Kể cả tao. Tao nợ mày một mạng.</span></div>
+  </div>
+  <p>Tôi nhìn gã. Gã vẫn không nhìn tôi — nhìn sang một điểm trên tường bên kia hành lang, theo cái cách của những người không quen thừa nhận sai và đang cố gắng làm điều đó mà không phải nhìn mặt người kia.</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Tao biết mày có thể báo cáo vụ cái quần.<span class="attr">— Gã tiếp tục, giọng hơi thấp hơn.</span> Và mấy thứ trước đó nữa. Mày có cơ sở để làm vậy.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Tao không định báo cáo đâu.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Tao biết. Đó là lý do tao muốn nói điều này.<span class="attr">— Gã nhìn tôi lần đầu tiên trong cuộc trò chuyện này.</span> Tao xin lỗi. Không phải xin lỗi theo kiểu bắt buộc — tao thực sự xin lỗi. Cái thứ mày làm hôm đó... không ai trong đội có thể làm được điều đó. Không ai nghĩ đến chuyện nhắm mắt lại và <em>cảm thấy</em> khi nào có gì đó sai. Tao không hiểu cách mày làm như vậy, nhưng tao biết nó không phải là may mắn.</span></div>
+  </div>
+  <p>Tôi đứng đó và không biết phải nói gì. Không phải vì không có gì để nói — mà vì bất kỳ câu nào tôi nghĩ đến cũng có vẻ không đúng với khoảnh khắc này.</p>
+  <p>Cuối cùng, tôi chỉ nói:</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Mày không nợ tao gì cả. Nhưng... cảm ơn vì đã nói điều này.</span></div>
+  </div>
+  <p>Marcus gật đầu một lần, ngắn gọn, rồi đi. Tôi nhìn theo bóng lưng gã cho đến khi gã rẽ vào một hành lang khác và biến mất.</p>
+  <div class="vo"><p>Đây là điều tôi chưa bao giờ nói với ai: Trong tất cả những thứ đã xảy ra kể từ khi tôi đến CIA, cái khoảnh khắc Marcus nói tên tôi — không phải "Mọt Sách", mà là <em>Jiseok</em> — là khoảnh khắc đầu tiên tôi cảm thấy mình thực sự tồn tại ở đây. Không phải là một biến số. Không phải là một tân binh hạng E. Mà là một người, với một tên, trong một nơi mà tôi chưa thuộc về nhưng đang bắt đầu thuộc về.</p></div>
+</section>
+
+<section class="scene" data-ep="4">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">03</span><span class="scene-label">Hành lang · Biến số ổn định</span></div><div class="scene-line"></div></div>
+  <p>Tôi gặp Serena ở hành lang lúc hai giờ chiều. Không phải một cuộc gặp có kế hoạch — cô ấy đang đi từ hướng phòng y tế, vai trái vẫn còn băng bó nhưng cử động đã bình thường hơn. Tôi đang đi từ hướng phòng phân tích chiến lược, sau buổi họp đầu tiên với bộ phận mới.</p>
+  <p>Chúng tôi dừng lại cùng lúc.</p>
+  <div class="dialogue">
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Bộ phận phân tích chiến lược.<span class="attr">— Cô ấy nói. Không phải câu hỏi.</span></span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Ừ, từ tuần tới. Bà Chen vừa thông báo sáng nay.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Phù hợp.</span></div>
+  </div>
+  <p>Một từ. Nhưng từ Serena Adeline, "phù hợp" là một bài đánh giá đầy đủ, không cần thêm từ nào nữa.</p>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Vai cô đỡ hơn chưa?</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Đủ để hoạt động bình thường từ ngày mai.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Cô không cần phải vội đâu. Vết thương ở khớp vai cần—</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Tao biết cơ thể tao cần gì hơn bất kỳ cuốn sách y khoa nào mày đã đọc.<span class="attr">— Cô nói. Không hề mang tính chỉ trích, chỉ là một tuyên bố thực tế.</span></span></div>
+  </div>
+  <p>Tôi gật đầu. Đúng vậy.</p>
+  <p>Chúng tôi đi cùng chiều trong một đoạn hành lang — cùng hướng về căng tin, mặc dù không ai nói điều đó thành lời. Và rồi Serena nói một điều mà tôi không kịp chuẩn bị:</p>
+  <div class="dialogue">
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Tao ghét những thứ không thể dự đoán.<span class="attr">— Cô nói, giọng bình thản như đang nhận xét về thời tiết.</span> Chúng là nguồn gốc của hầu hết các sai lầm.</span></div>
+    <div class="line"><span class="dash">—</span><span class="line-text">Ừ, tao hiểu tại sao cô nghĩ vậy.</span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Nhưng mày thì có thể dự đoán được, Jiseok. Mày là một biến số ổn định.</span></div>
+  </div>
+  <p>Tôi dừng bước một nhịp — chỉ một nhịp, đủ nhỏ để không ai nhận ra ngoài tôi — rồi tiếp tục đi.</p>
+  <div class="vo"><p>Biến số ổn định. Tôi đã đọc đủ nhiều về cô ấy để hiểu đây là điều gì. Đối với một người mà sự không thể dự đoán được là nguồn gốc của sợ hãi, thì "có thể dự đoán được" không phải là điều bình thường hay nhàm chán. Nó là sự an toàn. Nó là cái thứ hiếm hoi nhất trong thế giới của cô ấy. Và cô ấy vừa nói với tôi rằng tôi là điều đó. Không phải bằng cách nói "tao tin tưởng mày" hay "tao cần mày ở đây". Mà bằng cách nói tôi là một biến số ổn định. Đó là lời khen cao nhất mà cô ấy có khả năng đưa ra cho bất kỳ ai.</p></div>
+  <div class="dialogue">
+    <div class="line"><span class="dash">—</span><span class="line-text">Tao sẽ cố gắng duy trì điều đó.<span class="attr">— Tôi nói sau một lúc.</span></span></div>
+    <div class="line serena"><span class="dash">—</span><span class="line-text">Tao biết mày sẽ vậy.<span class="attr">— Cô ấy nói. Bình thản như đang đọc một bản báo cáo đã được kiểm chứng nhiều lần.</span></span></div>
+  </div>
+</section>
+
+<section class="scene" data-ep="4">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">04</span><span class="scene-label">Phòng phân tích · Nửa đêm</span></div><div class="scene-line"></div></div>
+  <p>Lúc nửa đêm, tôi ngồi trong phòng phân tích, màn hình tắt, chỉ có ánh đèn hành lang lọt qua khe cửa. Và tôi bắt đầu tự hỏi một câu hỏi mà tôi đã tránh né trong suốt ba tháng qua.</p>
+  <p>Tôi cảm thấy gì với cô ấy?</p>
+  <p>Đây không phải câu hỏi của một người lãng mạn — tôi không có bộ óc lãng mạn và tôi biết điều đó. Đây là câu hỏi của một nhà phân tích đang cố gắng phân loại một hiện tượng mà chính anh ta không thể giải thích. Và đây là điều tệ nhất có thể xảy ra với một nhà phân tích: gặp một thứ mà không thể phân loại.</p>
+  <p>Tôi mở thư mục "Tại Sao". Tạo một file mới. Và bắt đầu.</p>
+  <div class="vo">
+    <p><strong>Câu hỏi 1:</strong> Có phải tôi bị ám ảnh bởi cô ấy như một bài toán hóc búa cần được giải?</p>
+    <p>Đúng, nhưng đó là lúc ban đầu. Lúc đó, tôi nhìn vào một bức ảnh mờ và muốn hiểu tại sao một người lại có đôi mắt như vậy. Câu hỏi đó đã được trả lời — không phải hoàn toàn, nhưng đủ để tôi không còn cần nó như động lực nữa. Bây giờ, dù không còn câu hỏi đó, tôi vẫn muốn ở lại. Đó là điều khác.</p>
+    <p><strong>Câu hỏi 2:</strong> Có phải tôi thương hại cô ấy vì Dự án Băng Giá?</p>
+    <p>Không. Tuyệt đối không. Thương hại là sự xúc phạm đối với những gì cô ấy đã trải qua và những gì cô ấy đã trở thành. Tôi tôn trọng cô ấy — cái loại tôn trọng mà người ta dành cho những thứ mạnh hơn mình, không phải loại tôn trọng dành cho những thứ yếu hơn mình. Không phải thương hại.</p>
+    <p><strong>Câu hỏi 3:</strong> Có phải tôi chỉ đơn thuần bị thu hút về mặt thể xác?</p>
+    <p>Cũng không hẳn. Cô ấy đẹp — điều đó hiển nhiên và tôi không có lý do để phủ nhận. Nhưng thứ khiến tôi không thể nhìn đi chỗ khác không phải là vẻ ngoài của cô ấy. Đó là cái cách cô ấy đứng trong hồ bơi với bộ đồ tập che kín toàn thân và tập luyện trong im lặng hoàn toàn. Đó là cuốn sổ tay với những ghi chú bằng mực đỏ. Đó là cái dòng "biến số ổn định" mà cô ấy vừa nói với tôi hôm nay.</p>
+    <p><strong>Vậy rốt cuộc đây là thứ tình cảm gì?</strong></p>
+    <p>Tôi không biết.</p>
+    <p>Lần đầu tiên trong đời, tôi — một người có thể giải mã bất kỳ mật mã nào, một người có thể nhìn vào một mô hình và biết ngay thứ ẩn sau nó — đứng trước một câu hỏi và không có câu trả lời. Không phải "chưa tìm ra câu trả lời". Mà là thật sự không biết. Không có khuôn mẫu nào để so sánh. Không có từ nào trong thư viện của tôi đủ chính xác để mô tả.</p>
+  </div>
+  <p>Tôi ngồi trong bóng tối phòng phân tích và để câu hỏi đó nằm đó — không cố gắng giải, không cố gắng xếp nó vào bất kỳ ô nào. Chỉ để nó nằm đó và thở.</p>
+  <p>Đây là điều mà tôi chưa bao giờ làm với bất kỳ câu hỏi nào trong đời.</p>
+</section>
+
+<section class="scene" data-ep="4">
+  <div class="scene-header"><div class="scene-tag"><span class="scene-num">05</span><span class="scene-label">Sân thượng · Marathon</span></div><div class="scene-line"></div></div>
+  <p>Tôi lên sân thượng lúc một giờ sáng. Không vì lý do cụ thể — chỉ vì đây là nơi tôi hay đến khi đầu óc cần không gian để chạy mà không có tường nào chặn lại.</p>
+  <p>Đêm nay không có ai ở đây. Chỉ có tôi và gió lạnh và bầu trời Washington D.C. với những đám mây chuyển động chậm phía trên.</p>
+  <p>Tôi đứng ở lan can, nhìn xuống thành phố bên dưới, và nghĩ về câu hỏi mà tôi đã để nằm đó trong phòng phân tích tối.</p>
+  <div class="vo">
+    <p>Tôi đã đến CIA với một câu hỏi. Câu hỏi đó đã dẫn tôi đến nhiều câu hỏi khác. Và giờ tôi đang đứng trên sân thượng lúc một giờ sáng với một câu hỏi mà tôi không thể trả lời về chính mình.</p>
+    <p>Có lẽ đây là cách mà một số thứ vận hành. Không phải mọi thứ đều có thể được giải mã trước — một số thứ chỉ có thể được hiểu sau khi chúng đã xảy ra xong. Và có lẽ tôi đang ở giữa một quá trình mà chỉ có thể hiểu được khi nhìn lại từ phía bên kia.</p>
+    <p>Điều tôi biết chắc: tôi sẽ không ép bản thân phải gọi tên nó sớm hơn khi nó sẵn sàng được gọi tên. Đây không phải một bài toán cần được giải trong ba mươi giây. Đây là một cuộc marathon. Và tôi đã học được từ nhiều năm đọc sách rằng những cuộc marathon quan trọng nhất trong cuộc đời người ta thường không có đường chạy được đánh dấu sẵn trên bản đồ.</p>
+  </div>
+  <p>Tôi nghĩ về câu mà cô ấy nói hôm nay: <em>mày là một biến số ổn định</em>. Và tôi nghĩ về tất cả những gì đã xảy ra kể từ ngày tôi ký vào bản hợp đồng lúc hai giờ sáng ở Seoul — về ba giây, về bảy giây, về chai nước lạnh, về tờ giấy gấp lại, về cuốn sổ tay với mực đỏ, về lần đầu tiên cô ấy nói tên tôi, về hai chữ cảm ơn, về "không theo nghĩa tiêu cực", về sân thượng, về im lặng, về sự thật rằng cô ấy biết tôi đứng sau lưng mình từ tiếng bước chân và đã không nói gì.</p>
+  <p>Tôi nhìn xuống bàn tay mình trong bóng tối. Đôi bàn tay đã run rẩy khi nói ra một linh cảm không có bằng chứng. Đôi bàn tay đã gõ vào những tập tin mà tôi không được phép truy cập. Đôi bàn tay đã in ra một tờ giấy và bỏ quên nó trên bàn.</p>
+  <div class="vo"><p>Tôi không biết mình đang làm gì. Tôi không biết điều này sẽ đi đến đâu. Và lần đầu tiên trong đời, tôi không cần phải biết trước. Tôi chỉ cần tiếp tục ở đây. Tiếp tục là một biến số ổn định trong một thế giới của cô ấy mà tất cả mọi thứ đều không thể dự đoán. Tiếp tục đứng trên sân thượng vào ban đêm và chờ đợi — không phải chờ đợi một kết quả cụ thể, mà chờ đợi theo cái cách mà những người kiên nhẫn thật sự chờ đợi: không đếm thời gian, không đặt deadline, không tự hỏi "bao giờ thì đến" — mà chỉ đơn giản là ở đó, sẵn sàng.</p></div>
+  <p>Gió thổi qua sân thượng, mạnh hơn lúc đầu. Tôi không cảm thấy lạnh.</p>
+  <p>Ở tầng dưới, trong một căn phòng mà tôi không biết cửa sổ nào là của cô ấy, Serena Adeline có lẽ đang làm những gì cô ấy thường làm khi đêm xuống — có thể là đọc báo cáo, có thể là viết vào cuốn sổ tay bìa đen, có thể là ngủ với cái hiệu quả lạnh lùng mà tôi tưởng tượng cô ấy tiếp cận mọi thứ trong cuộc sống.</p>
+  <p>Và tôi đứng trên sân thượng, nhìn xuống thành phố, và không cần biết câu trả lời cho câu hỏi mà tôi đã để nằm đó trong phòng phân tích tối. Vì có những thứ quan trọng hơn câu trả lời — đó là câu hỏi đúng. Và tôi tin rằng mình đang hỏi đúng câu, dù chưa biết câu trả lời là gì.</p>
+  <p>Tôi sẽ tìm ra. Hoặc không cần tìm ra. Dù thế nào đi nữa, tôi sẽ không bỏ chạy.</p>
+  <div class="chapter-end">
+    <span class="chapter-end-label">Hết tập 04 · Season 1 còn tiếp</span>
+    <span class="chapter-end-next">Tập 05 · Hồ Sơ Mật</span>
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer>NOOB &nbsp;·&nbsp; Season 01 &nbsp;·&nbsp; Han Jiseok × Serena Adeline &nbsp;·&nbsp; Tập 01–04</footer>
+
+<script>
+const bar=document.getElementById('progress');
+const label=document.getElementById('nav-label');
+const eps=[
+  {id:'ep1',name:'Tập 01 · Địa Ngục'},
+  {id:'ep2',name:'Tập 02 · Mọt Sách'},
+  {id:'ep3',name:'Tập 03 · Người Đứng Sau'},
+  {id:'ep4',name:'Tập 04 · Công Nhận'}
+];
+
+window.addEventListener('scroll',()=>{
+  const pct=window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;
+  bar.style.width=pct+'%';
+  const y=window.scrollY+90;
+  let cur='Season 01';
+  for(const ep of eps){
+    const el=document.getElementById(ep.id);
+    if(el&&y>=el.offsetTop)cur=ep.name;
+  }
+  label.textContent=cur;
+},{passive:true});
+
+const scenes=document.querySelectorAll('.scene');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});
+},{threshold:0.05});
+scenes.forEach(s=>obs.observe(s));
+
+function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('ov').classList.add('open');document.body.style.overflow='hidden';}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('ov').classList.remove('open');document.body.style.overflow='';}
+</script>
+</body>
+</html>
